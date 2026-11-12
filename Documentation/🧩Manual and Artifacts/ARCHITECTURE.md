@@ -18,22 +18,27 @@ One static page, no build, no server of its own.
 
 `key = problemKey(code, subject)` — the code, plus 8 hex of the subject's FNV-1a when there is one, identical in TS, Rust and Python. `problemState(rec, now)` is `active` until `last_at + ttl_s` (default 300 s), then `stale`.
 
-## Who sends today
+## Who sends today (2026-11-11, ROAD-3695)
 
-| sender | how |
+| sender | source | how |
+| --- | --- | --- |
+| OS shell, every window that paints a problem | `os-shell` | `OS.showAppProblem` → `OS.reportAppProblem` (`PODS/POD.THIN/OS/core/app-help/app-help.js`); Retry clears first. `OS.reportLog` says a pane's or notice's line (NetBox sync, NRC clock, Publication) |
+| every softapp card | the app's described name | `APKSoftapp.showProblem` / `guard()` (`WEB.Frontend-Assets/SRC/FrontEnd/shared/apk-softapp.js`, vendored); Retry clears; `APKSoftapp.log` for a line; `codeForStatus` for an HTTP status |
+| Rust plugins | the token | `apk-plugin-runner` `report.rs`: `plugin_down` before a chosen exit (cleared by the next connect), `plugin_check_failed` / a check's own code, `job_failed`, `plugin_unavailable`; `elog!` = `eprintln!` + LogLine |
+| Python plugins | the token | `RUNNER/python/apk_plugin_runner.py` — the same five, `elog()` |
+| WEB.OsApi | `osapi` | `SRC/report.py`: every `{'error'}` reply carries a catalogue `code`, a 5xx is an error line, runtime ⚠️ prints and every Builder job line are LogLines |
+| DockTor | `docktor` | `manager/bus.py emit()` — every event also a LogLine |
+| red-flag book | `red-flags` | every ticket an error LogLine |
+
+## Who reads besides this app
+
+| reader | reads |
 | --- | --- |
-| OS shell, every window that paints a problem | `OS.showAppProblem` → `OS.reportAppProblem` (`PODS/POD.THIN/OS/core/app-help/app-help.js`), source `os-shell`, subject = the caller's or the window's; Retry clears first |
+| UTILITY.Log | `System/Log/#` |
+| Worker-SINGER (AUDIO.Singer `events.rs`) | `System/Problems/#` — sung once per new record, "fine again" on its tombstone; the shell's singer-notice no longer wraps `showAppProblem` |
 
-## The migration still to do (2026-11-11)
+## Still on their own words
 
-Each line below is one sender or one viewer still on its own code. Moving one = report through the SDK builders, nothing else.
-
-1. **Log softapp** (`UTILITY.Log`): the tail of `APK.audio/System/Log/#` (`APKContracts.logWildcard()`, `parseLogLine`), filter by source/level. It takes over the pending OS display `OS/Log/display.json` (one card, not a twin) — retarget that display rather than add another.
-2. **Softapp SDK** — `APKSoftapp.showProblem` and `guard()` in `WEB.Frontend-Assets/SRC/FrontEnd/shared/apk-softapp.js` raise a `ProblemRecord` + `LogLine` the way `OS.showAppProblem` now does (source = the softapp's name); then re-vendor its 88 copies. Its inline HTTP-status mapping (≈ line 960) should call `APKContracts.codeForStatus`.
-3. **Rust plugin runner** — `PODS/POD.THICK/DISCOVERY.Engine/SRC/RUNNER`: a `report` helper on the session that publishes `apkaudio_contracts::report` messages; `jobs.rs` `failure()`, the self-test `Check::fail_as` and the `incoming/state` "unavailable" path raise/clear problems; `eprintln!` (all 36 plugin folders, 14 in the runner's lib.rs) gains a `LogLine` twin. One runner change reaches every plugin on rebuild.
-4. **Python plugins** — `RUNNER/python/apk_plugin_runner.py` publishes through `apkaudio_contracts.report`.
-5. **WEB.OsApi** — no `logging` at all (126 `print(` in 17 files); a small reporter over `apkaudio_contracts.report`, and JSON error replies (`send_json` `{'error': …}`, 222 sites) carrying a catalogue `code`.
-6. **DockTor** — `manager/bus.py emit()` on `System/ContainerManager` also as `LogLine`s; its own log sheet can stay as the container view.
-7. **Home-made banners/toasts** — OS: `Desktop/bubble-wrap` toasts, `Window Manager/multi-screen` toast, `system/bim/library/apk-bim-lens-page.js` toast, `Publication/publish-watch` `flashPublishBanner`; softapps: `DATABASE.BIM.Store` and `ENGINEERING.RF-Calculators` `showError`, `EDITORS.Speaker.Like.audio`, `NETWORK.Switch`, `GAME.spin` toasts, `TIME.gantt` status/logger, `EDITORS.CAD.Like.audio` error banner. Each → `showProblem` (which then reports).
-8. **In-app log panes** — OS Jobs, Builder, Watcher, NetBox ×2, NRC clock, Komands buffer; softapps TIME.gantt, SCANALYZER, REMOTE.WebConnector, TRUNK-CASTER: keep the pane, also say each line as a `LogLine`.
-9. **Singer** — `core/singer-notice` wraps `OS.showAppProblem`; AUDIO.Singer already subscribes `System/Log/+/error`. Once senders report, both can read `System/Problems/#` instead of wrapping.
+- Plugins' own `eprintln!` (≈400 in 35 plugin repos): `elog!` is in the runner, but the plugins pin `apk-plugin-runner` at `sdk-v2.3`, which does not have it — they move once an SDK tag carrying `report.rs` is published and re-pinned (`publish_sdk.py`, `sdk_repin.py`).
+- `system/bim/library/apk-bim-lens-page.js`'s toast and `INTERCOM.TRUNK-CASTER`'s log pane (both had another session's uncommitted edits on 2026-11-11).
+- The Watcher and the Komands buffer show bus traffic; they are not said again on purpose.
