@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problems</title>
+  <!-- Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub
+       MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
+
+       PROBLEMS — every problem anything on the bench has reported and not
+       cleared: the retained ProblemRecords on APK.audio/System/Problems/#
+       (contracts/src/report.ts), each drawn in the catalogue's words
+       (contracts/problems/problems.json) — what happened, why, the way back.
+       It reads through the SDK only; it knows no source, code or fix itself. -->
+  <script>if (window.top !== window.self) document.documentElement.classList.add('apk-embedded');</script>
+  <link rel="stylesheet" href="vendor/apk-contracts/apk-tokens.css">
+  <link rel="stylesheet" href="css/problems.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>⚠️ Problems</h1>
+    <select id="source" title="Show one sender"><option value="">Every source</option></select>
+    <input type="search" id="match" placeholder="Title, code, subject…">
+    <label title="Also show records past their ttl — their sender may be gone"><input type="checkbox" id="show-stale" checked> stale</label>
+    <span class="status" id="status">…</span>
+  </header>
+  <main id="list"><div class="empty">Loading…</div></main>
+
+  <script src="vendor/apk-contracts/apk-contracts.global.js"></script>
+  <script src="/FrontEnd/shared/apk-bus.js"></script>
+  <script src="vendor/apk-softapp/apk-softapp.js"></script>
+  <script src="js/problems-model.js"></script>
+  <script src="js/problems.js"></script>
+</body>
+</html>
