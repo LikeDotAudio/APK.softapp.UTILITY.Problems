@@ -9,5 +9,6 @@ How to use it and how it is built.
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | UTILITY.Problems architecture |
 | [INTERFACES.md](INTERFACES.md) | APK.softapp.UTILITY.Problems — interfaces and deployment |
+| [MANUAL.md](MANUAL.md) | Problems user manual |
 | [SMOKE.md](SMOKE.md) | Smoke test — UTILITY.Problems |
 <!-- /wiki:index -->
